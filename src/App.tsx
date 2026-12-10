@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -33,7 +33,7 @@ export default function App() {
   );
   const pendingScrollIdRef = useRef<string | null>(null);
 
-  const route = parseRoute(pathname);
+  const route = useMemo(() => parseRoute(pathname), [pathname]);
 
   useEffect(() => {
     applyRouteSeo(route);

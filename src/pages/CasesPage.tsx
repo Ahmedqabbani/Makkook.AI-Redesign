@@ -356,7 +356,7 @@ export function CasesPage({ caseSlug, onNavigate }: CasesPageProps) {
           ) : (
             <ScrollStagger
               key={sectorFilter}
-              className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+              className={`grid grid-cols-1 gap-6 ${filtered.length === 1 ? '' : 'lg:grid-cols-2'}`}
             >
               {filtered.map((study, index) => (
                 <ScrollStaggerItem key={study.slug} className="flex">

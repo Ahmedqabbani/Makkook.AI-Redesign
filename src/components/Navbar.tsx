@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlexIcon } from './FlexIcon';
 import type { AppRoute } from '../utils/navigationAndForms';
 
@@ -17,6 +17,15 @@ const NAV_ITEMS: { label: string; path: string; pageKey: AppRoute['page'] }[] = 
 
 export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMobileOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
 
   function handleLinkClick(e: React.MouseEvent, path: string) {
     e.preventDefault();
@@ -101,23 +110,31 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         >
           <div className="flex flex-col gap-1">
             {[
-              { label: 'Home', path: '/' },
-              { label: 'DIOS Platform', path: '/dios' },
-              { label: 'Industry Suites', path: '/suites' },
-              { label: 'Case Studies', path: '/cases' },
-              { label: 'Resources', path: '/resources' },
-              { label: 'Webinars', path: '/events/webinar' },
-              { label: 'About Us', path: '/about-us' },
-            ].map((item) => (
-              <a
-                key={item.path}
-                href={item.path}
-                onClick={(e) => handleLinkClick(e, item.path)}
-                className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[#E5E5EA] hover:bg-white/[0.04] hover:text-[#FF5A26] transition-colors"
-              >
-                {item.label}
-              </a>
-            ))}
+              { label: 'Home', path: '/', pageKey: 'home' as AppRoute['page'] },
+              { label: 'DIOS Platform', path: '/dios', pageKey: 'dios' as AppRoute['page'] },
+              { label: 'Industry Suites', path: '/suites', pageKey: 'suites' as AppRoute['page'] },
+              { label: 'Case Studies', path: '/cases', pageKey: 'cases' as AppRoute['page'] },
+              { label: 'Resources', path: '/resources', pageKey: 'resources' as AppRoute['page'] },
+              { label: 'Webinars', path: '/events/webinar', pageKey: 'webinar' as AppRoute['page'] },
+              { label: 'About Us', path: '/about-us', pageKey: 'about' as AppRoute['page'] },
+            ].map((item) => {
+              const active = currentPage === item.pageKey;
+              return (
+                <a
+                  key={item.path}
+                  href={item.path}
+                  onClick={(e) => handleLinkClick(e, item.path)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-white/[0.06] text-[#FF5A26]'
+                      : 'text-[#E5E5EA] hover:bg-white/[0.04] hover:text-[#FF5A26]'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
             <a
               href="#conversion-band"
               onClick={(e) => handleLinkClick(e, '#conversion-band')}

@@ -86,6 +86,7 @@ export function ConversionSection({
   const [hosting, setHosting] = useState<HostingOption>('talk-first');
   const [bottleneck, setBottleneck] = useState('');
   const [errors, setErrors] = useState<AssessmentFormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<{
     fullName: string;
     email: string;
@@ -93,6 +94,7 @@ export function ConversionSection({
     hostingLabel: string;
     suiteLabel: string;
     bottleneck: string;
+    referenceId?: string;
   } | null>(null);
 
   const suiteLabel =
@@ -103,8 +105,10 @@ export function ConversionSection({
     SUITE_PLACEHOLDERS[defaultSuite] ??
     'e.g. Multi-site scheduling, dispatch prioritization, or constraint optimization';
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const res = validateAssessmentForm({
       fullName,
       email,
@@ -117,6 +121,32 @@ export function ConversionSection({
       return;
     }
     setErrors({});
+    setIsSubmitting(true);
+
+    let referenceId: string | undefined;
+    try {
+      const apiRes = await fetch('/api/assessments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          company: company.trim(),
+          suite: defaultSuite,
+          bottleneck: bottleneck.trim(),
+          sourcePage: typeof window !== 'undefined' ? window.location.pathname : '/',
+        }),
+      });
+      if (apiRes.ok) {
+        const data = (await apiRes.json()) as { referenceId?: string };
+        referenceId = data.referenceId;
+      }
+    } catch {
+      // Fallback gracefully to client confirmation when static preview runs without backend
+    } finally {
+      setIsSubmitting(false);
+    }
+
     setSubmitted({
       fullName: fullName.trim(),
       email: email.trim(),
@@ -124,6 +154,7 @@ export function ConversionSection({
       hostingLabel,
       suiteLabel,
       bottleneck: bottleneck.trim(),
+      referenceId,
     });
   }
 
@@ -205,6 +236,11 @@ export function ConversionSection({
                 <strong className="text-white">{submitted.hostingLabel}</strong>{' '}
                 deployment briefing for{' '}
                 <strong className="text-white">{submitted.company}</strong>.
+                {submitted.referenceId && (
+                  <span className="mt-2 block text-xs text-[#C8C8CC] tabular-nums">
+                    Reference ID: {submitted.referenceId}
+                  </span>
+                )}
               </p>
               <div className="flex w-full sm:w-auto flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
                 <a
@@ -305,7 +341,12 @@ export function ConversionSection({
                     id="cro-full-name"
                     type="text"
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      if (errors.fullName) {
+                        setErrors((prev) => ({ ...prev, fullName: undefined }));
+                      }
+                    }}
                     placeholder="e.g. Tarek El-Masry"
                     className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#0B0B0D] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#787880] hover:border-white/[0.18] focus:border-[#FF5A26] focus:bg-[#0F0F12] focus:outline-none transition-colors"
                   />
@@ -325,7 +366,12 @@ export function ConversionSection({
                     id="cro-work-email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errors.email) {
+                        setErrors((prev) => ({ ...prev, email: undefined }));
+                      }
+                    }}
                     placeholder="name@company.com"
                     className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#0B0B0D] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#787880] hover:border-white/[0.18] focus:border-[#FF5A26] focus:bg-[#0F0F12] focus:outline-none transition-colors"
                   />
@@ -345,7 +391,12 @@ export function ConversionSection({
                     id="cro-company"
                     type="text"
                     value={company}
-                    onChange={(e) => setCompany(e.target.value)}
+                    onChange={(e) => {
+                      setCompany(e.target.value);
+                      if (errors.company) {
+                        setErrors((prev) => ({ ...prev, company: undefined }));
+                      }
+                    }}
                     placeholder="Your company"
                     className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#0B0B0D] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#787880] hover:border-white/[0.18] focus:border-[#FF5A26] focus:bg-[#0F0F12] focus:outline-none transition-colors"
                   />
@@ -377,9 +428,10 @@ export function ConversionSection({
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 sm:gap-4 border-t border-white/[0.07] pt-5">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#FF6836] to-[#EE4914] px-6 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(255,90,38,0.4)] hover:brightness-110 transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  disabled={isSubmitting}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#FF6836] to-[#EE4914] px-6 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(255,90,38,0.4)] hover:brightness-110 disabled:opacity-60 transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <span>{ctaLabel}</span>
+                  <span>{isSubmitting ? 'Submitting…' : ctaLabel}</span>
                   <FlexIcon name="arrow-right" className="h-4 w-4" />
                 </button>
 

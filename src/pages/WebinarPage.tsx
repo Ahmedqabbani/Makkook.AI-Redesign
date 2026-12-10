@@ -18,17 +18,47 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [errors, setErrors] = useState<AssessmentFormErrors>({});
-  const [registeredName, setRegisteredName] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registeredInfo, setRegisteredInfo] = useState<{
+    name: string;
+    referenceId?: string;
+  } | null>(null);
 
-  function handleRegister(e: FormEvent) {
+  async function handleRegister(e: FormEvent) {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const res = validateWebinarForm({ fullName, email, company });
     if (!res.valid) {
       setErrors(res.errors);
       return;
     }
     setErrors({});
-    setRegisteredName(fullName.trim());
+    setIsSubmitting(true);
+
+    let referenceId: string | undefined;
+    try {
+      const apiRes = await fetch('/api/webinar-registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          company: company.trim(),
+          episode: WEBINAR_DETAILS.episode,
+        }),
+      });
+      if (apiRes.ok) {
+        const data = (await apiRes.json()) as { referenceId?: string };
+        referenceId = data.referenceId;
+      }
+    } catch {
+      // Fallback gracefully to client confirmation when static preview runs without backend
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    setRegisteredInfo({ name: fullName.trim(), referenceId });
   }
 
   return (
@@ -107,22 +137,27 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
                   Instant calendar confirmation · No spam · Recording shared with registrants
                 </p>
 
-                {registeredName ? (
+                {registeredInfo ? (
                   <div role="status" className="rounded-xl border border-[#FF5A26]/40 bg-[#121212] p-5">
                     <div className="flex items-center gap-2.5 text-base font-semibold text-white mb-2">
                       <FlexIcon name="check-circle" className="h-5 w-5 text-[#FF5A26]" />
-                      <span>Seat Confirmed for {registeredName}</span>
+                      <span>Seat Confirmed for {registeredInfo.name}</span>
                     </div>
                     <p className="text-xs leading-relaxed text-[#949499] mb-4">
                       We have reserved your seat for {WEBINAR_DETAILS.dateLabel}. Confirm
                       or request the calendar invite directly for {email}.
+                      {registeredInfo.referenceId && (
+                        <span className="mt-1.5 block text-[#C8C8CC] tabular-nums">
+                          Registration ID: {registeredInfo.referenceId}
+                        </span>
+                      )}
                     </p>
                     <div className="flex flex-wrap items-center gap-3">
                       <a
                         href={`mailto:hello@makkook.ai?subject=${encodeURIComponent(
                           `Webinar Registration — ${company.trim()} (${WEBINAR_DETAILS.title})`,
                         )}&body=${encodeURIComponent(
-                          `Name: ${registeredName}\nWork Email: ${email.trim()}\nCompany: ${company.trim()}\nSession: ${WEBINAR_DETAILS.dateLabel}`,
+                          `Name: ${registeredInfo.name}\nWork Email: ${email.trim()}\nCompany: ${company.trim()}\nSession: ${WEBINAR_DETAILS.dateLabel}`,
                         )}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#181818] px-3.5 py-2 text-xs font-medium text-[#E5E5EA] hover:border-[#FF5A26] hover:text-white transition-colors"
                       >
@@ -151,7 +186,12 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
                         id="webinar-name"
                         type="text"
                         value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
+                        onChange={(e) => {
+                          setFullName(e.target.value);
+                          if (errors.fullName) {
+                            setErrors((prev) => ({ ...prev, fullName: undefined }));
+                          }
+                        }}
                         placeholder="e.g. Nadia Mansour"
                         className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#121212] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#6E6E73] focus:border-[#FF5A26] focus:outline-none transition-colors"
                       />
@@ -171,7 +211,12 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
                         id="webinar-email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (errors.email) {
+                            setErrors((prev) => ({ ...prev, email: undefined }));
+                          }
+                        }}
                         placeholder="name@company.com"
                         className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#121212] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#6E6E73] focus:border-[#FF5A26] focus:outline-none transition-colors"
                       />
@@ -191,7 +236,12 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
                         id="webinar-company"
                         type="text"
                         value={company}
-                        onChange={(e) => setCompany(e.target.value)}
+                        onChange={(e) => {
+                          setCompany(e.target.value);
+                          if (errors.company) {
+                            setErrors((prev) => ({ ...prev, company: undefined }));
+                          }
+                        }}
                         placeholder="Your organization"
                         className="min-h-[44px] w-full rounded-lg border border-white/[0.1] bg-[#121212] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-[#6E6E73] focus:border-[#FF5A26] focus:outline-none transition-colors"
                       />
@@ -202,9 +252,10 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
 
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-lg bg-gradient-to-b from-[#FF6836] to-[#EE4914] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(255,90,38,0.4)] hover:brightness-110 transition-all"
+                      disabled={isSubmitting}
+                      className="min-h-[44px] w-full rounded-lg bg-gradient-to-b from-[#FF6836] to-[#EE4914] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(255,90,38,0.4)] hover:brightness-110 disabled:opacity-60 transition-all"
                     >
-                      Register for Live Briefing
+                      {isSubmitting ? 'Reserving Seat…' : 'Register for Live Briefing'}
                     </button>
                   </form>
                 )}

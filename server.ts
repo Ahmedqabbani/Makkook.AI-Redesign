@@ -15,23 +15,29 @@ const DATA_DIR = path.resolve(process.cwd(), '.data');
 const ASSESSMENTS_FILE = path.join(DATA_DIR, 'assessments.json');
 const WEBINAR_FILE = path.join(DATA_DIR, 'webinar-registrations.json');
 
-async function appendJsonRecord(
+let writeQueue: Promise<void> = Promise.resolve();
+
+function appendJsonRecord(
   filePath: string,
   record: Record<string, unknown>,
 ): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  let existing: Record<string, unknown>[] = [];
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      existing = parsed;
+  const nextWrite = writeQueue.then(async () => {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    let existing: Record<string, unknown>[] = [];
+    try {
+      const raw = await fs.readFile(filePath, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        existing = parsed;
+      }
+    } catch {
+      existing = [];
     }
-  } catch {
-    existing = [];
-  }
-  existing.push(record);
-  await fs.writeFile(filePath, JSON.stringify(existing, null, 2), 'utf-8');
+    existing.push(record);
+    await fs.writeFile(filePath, JSON.stringify(existing, null, 2), 'utf-8');
+  });
+  writeQueue = nextWrite.catch(() => undefined);
+  return nextWrite;
 }
 
 async function forwardWebhook(
