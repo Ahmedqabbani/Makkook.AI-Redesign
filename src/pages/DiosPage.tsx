@@ -1,7 +1,13 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { FlexIcon, type FlexIconName } from '../components/FlexIcon';
 import { HeroTopStars } from '../components/HeroTopStars';
-import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from '../components/ScrollReveal';
+import {
+  DIOS_EASE,
+  ScrollReveal,
+  ScrollStagger,
+  ScrollStaggerItem,
+} from '../components/ScrollReveal';
 import { TypewriterText } from '../components/TypewriterText';
 import { ConversionSection } from '../components/ConversionSection';
 import { DiosWorkflowIllustration } from '../components/DiosWorkflowIllustrations';
@@ -37,26 +43,42 @@ interface DiosPageProps {
   onNavigate: (path: string) => void;
 }
 
-const HERO_SPEC_CARDS = [
+const HERO_SPEC_CARDS: {
+  index: string;
+  label: string;
+  value: string;
+  detail: string;
+  icon: FlexIconName;
+  highlight?: boolean;
+}[] = [
   {
+    index: '01',
     label: 'Solver Scale',
     value: 'Billions / ms',
     detail: 'Exact MILP & CP-SAT optimization',
+    icon: 'cpu',
+    highlight: true,
   },
   {
+    index: '02',
     label: 'Execution Loop',
     value: 'Real-Time',
     detail: 'Direct ERP, MES & WMS write-back',
+    icon: 'refresh',
   },
   {
+    index: '03',
     label: 'Time to Value',
     value: 'Weeks',
     detail: 'Zero rip-and-replace over live stack',
+    icon: 'clock',
   },
   {
+    index: '04',
     label: 'Human Governance',
     value: 'Full Control',
     detail: 'Guardrails set by your ops team',
+    icon: 'shield',
   },
 ];
 
@@ -179,29 +201,72 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
             </div>
           </div>
 
-          {/* Full-Width 4-Column Operational Spec Tray */}
-          <ScrollReveal
-            delay={0.1}
-            className="mt-9 sm:mt-12 rounded-2xl border border-white/[0.08] bg-[#131313] p-2.5 sm:p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+          {/* Full-Width 4-Column Architectural Spec Bar */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.78, delay: 0.14, ease: DIOS_EASE }}
+            className="relative mt-9 sm:mt-12 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141414]/90 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_60px_-24px_rgba(0,0,0,0.85)]"
           >
-            <ScrollStagger className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-              {HERO_SPEC_CARDS.map((spec) => (
-                <ScrollStaggerItem key={spec.label} className="flex">
-                  <div className="w-full rounded-xl border border-white/[0.07] bg-[#181818] px-4 py-3.5 sm:px-5 sm:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                    <div className="text-[10.5px] sm:text-xs font-medium text-[#949499] whitespace-nowrap">
-                      {spec.label}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none h-px w-full bg-gradient-to-r from-[#FF5A26]/75 via-[#FF5A26]/20 to-transparent"
+            />
+            <div className="grid grid-cols-2 lg:grid-cols-4">
+              {HERO_SPEC_CARDS.map((spec, idx) => {
+                const cellBorders = [
+                  idx % 2 === 0 ? 'border-r border-white/[0.07]' : '',
+                  idx < 2 ? 'border-b border-white/[0.07] lg:border-b-0' : '',
+                  idx < 3 ? 'lg:border-r lg:border-white/[0.07]' : 'lg:border-r-0',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+
+                return (
+                  <div
+                    key={spec.label}
+                    className={`group relative flex flex-col justify-between p-3.5 sm:p-5 lg:px-7 lg:py-6 transition-colors duration-200 hover:bg-white/[0.02] ${cellBorders} ${
+                      spec.highlight
+                        ? 'bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,90,38,0.10),transparent_68%)]'
+                        : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5 text-[clamp(9.5px,2.65vw,12px)] sm:text-xs font-medium">
+                        <span className="shrink-0 font-semibold text-[#FF5A26] tabular-nums">
+                          {spec.index}
+                        </span>
+                        <span aria-hidden="true" className="shrink-0 text-white/25">
+                          ·
+                        </span>
+                        <span className="truncate text-[#949499] transition-colors group-hover:text-[#E5E5EA]">
+                          {spec.label}
+                        </span>
+                      </div>
+
+                      <FlexIcon
+                        name={spec.icon}
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+                          spec.highlight
+                            ? 'text-[#FF5A26]'
+                            : 'text-[#6E6E73] group-hover:text-[#FF5A26]'
+                        }`}
+                      />
                     </div>
-                    <div className="mt-1 sm:mt-1.5 text-base sm:text-xl font-semibold tracking-[-0.02em] text-white tabular-nums whitespace-nowrap">
-                      {spec.value}
-                    </div>
-                    <div className="mt-1 text-[10px] sm:text-xs leading-snug text-[#949499]">
-                      {spec.detail}
+
+                    <div className="mt-3 sm:mt-4">
+                      <div className="text-[clamp(16px,4.5vw,22px)] sm:text-2xl lg:text-[1.6rem] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums whitespace-nowrap">
+                        {spec.value}
+                      </div>
+                      <p className="mt-1.5 sm:mt-2 text-[clamp(9.5px,2.55vw,12px)] sm:text-xs leading-snug text-[#949499]">
+                        {spec.detail}
+                      </p>
                     </div>
                   </div>
-                </ScrollStaggerItem>
-              ))}
-            </ScrollStagger>
-          </ScrollReveal>
+                );
+              })}
+            </div>
+          </motion.div>
         </div>
       </section>
 
