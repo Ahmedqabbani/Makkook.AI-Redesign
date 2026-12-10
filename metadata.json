@@ -1,0 +1,8 @@
+{
+  "name": "Makkook.AI — Decision Intelligence Operating System",
+  "description": "Shift from guesswork in your industrial operations to the mathematically optimal decision, calculated and executed in real time with DIOS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
