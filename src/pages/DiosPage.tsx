@@ -257,7 +257,7 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
                         </span>
                       </div>
 
-                      <div className="mt-2 text-[1.4rem] sm:text-[1.65rem] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
+                      <div className="mt-2 text-[1.4rem] sm:text-[1.65rem] font-normal leading-none tracking-[-0.03em] text-white tabular-nums">
                         {spec.value}
                       </div>
 
