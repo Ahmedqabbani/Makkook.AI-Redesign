@@ -43,13 +43,12 @@ interface DiosPageProps {
   onNavigate: (path: string) => void;
 }
 
-const HERO_SPEC_CARDS: {
+const HERO_CAPABILITIES: {
   index: string;
   label: string;
   value: string;
   detail: string;
   icon: FlexIconName;
-  highlight?: boolean;
 }[] = [
   {
     index: '01',
@@ -57,7 +56,6 @@ const HERO_SPEC_CARDS: {
     value: 'Billions / ms',
     detail: 'Exact MILP & CP-SAT optimization',
     icon: 'cpu',
-    highlight: true,
   },
   {
     index: '02',
@@ -201,64 +199,69 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
             </div>
           </div>
 
-          {/* Full-Width 4-Column Architectural Spec Bar */}
+          {/* Connected Signal Rail Flow (Horizontal Node Track on Desktop, Vertical Spine on Mobile) */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.78, delay: 0.14, ease: DIOS_EASE }}
-            className="relative mt-9 sm:mt-12 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141414]/90 backdrop-blur-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_60px_-24px_rgba(0,0,0,0.85)]"
+            className="mx-auto mt-12 sm:mt-16 max-w-6xl"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none h-px w-full bg-gradient-to-r from-[#FF5A26]/75 via-[#FF5A26]/20 to-transparent"
-            />
-            <div className="grid grid-cols-2 lg:grid-cols-4">
-              {HERO_SPEC_CARDS.map((spec, idx) => {
-                const cellBorders = [
-                  idx % 2 === 0 ? 'border-r border-white/[0.07]' : '',
-                  idx < 2 ? 'border-b border-white/[0.07] lg:border-b-0' : '',
-                  idx < 3 ? 'lg:border-r lg:border-white/[0.07]' : 'lg:border-r-0',
-                ]
-                  .filter(Boolean)
-                  .join(' ');
+            <div className="grid grid-cols-1 lg:grid-cols-4 lg:gap-8">
+              {HERO_CAPABILITIES.map((spec, idx) => {
+                const isLast = idx === HERO_CAPABILITIES.length - 1;
 
                 return (
                   <div
                     key={spec.label}
-                    className={`group relative flex flex-col justify-between p-3.5 sm:p-5 lg:px-7 lg:py-6 transition-colors duration-200 hover:bg-white/[0.02] ${cellBorders} ${
-                      spec.highlight
-                        ? 'bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,90,38,0.10),transparent_68%)]'
-                        : ''
-                    }`}
+                    className="group flex flex-row gap-4 lg:flex-col lg:gap-0"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5 text-[clamp(9.5px,2.65vw,12px)] sm:text-xs font-medium">
-                        <span className="shrink-0 font-semibold text-[#FF5A26] tabular-nums">
+                    {/* Square Node + Horizontal / Vertical Rail Segment */}
+                    <div className="flex flex-col items-center lg:flex-row lg:items-center lg:gap-3">
+                      <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg border border-white/[0.12] bg-[#141414] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-200 group-hover:border-white/[0.24]">
+                        <FlexIcon name={spec.icon} className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+                      </div>
+
+                      {/* Desktop horizontal connector */}
+                      {!isLast ? (
+                        <div
+                          aria-hidden="true"
+                          className="hidden lg:block h-px flex-1 -mr-5 bg-gradient-to-r from-[#FF5A26]/40 via-white/[0.14] to-white/[0.08]"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="hidden lg:block h-px flex-1 bg-gradient-to-r from-white/[0.12] to-transparent"
+                        />
+                      )}
+
+                      {/* Mobile vertical connector */}
+                      {!isLast && (
+                        <div
+                          aria-hidden="true"
+                          className="lg:hidden w-px flex-1 my-1.5 bg-gradient-to-b from-[#FF5A26]/35 to-white/[0.08]"
+                        />
+                      )}
+                    </div>
+
+                    {/* Open Capability Copy */}
+                    <div className={`${isLast ? 'pb-0' : 'pb-7'} lg:pb-0 lg:mt-6 min-w-0`}>
+                      <div className="flex items-center gap-1.5 text-xs font-medium">
+                        <span className="font-semibold text-[#FF5A26] tabular-nums">
                           {spec.index}
                         </span>
-                        <span aria-hidden="true" className="shrink-0 text-white/25">
+                        <span aria-hidden="true" className="text-white/25">
                           ·
                         </span>
-                        <span className="truncate text-[#949499] transition-colors group-hover:text-[#E5E5EA]">
+                        <span className="text-[#949499] transition-colors group-hover:text-[#E5E5EA]">
                           {spec.label}
                         </span>
                       </div>
 
-                      <FlexIcon
-                        name={spec.icon}
-                        className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-                          spec.highlight
-                            ? 'text-[#FF5A26]'
-                            : 'text-[#6E6E73] group-hover:text-[#FF5A26]'
-                        }`}
-                      />
-                    </div>
-
-                    <div className="mt-3 sm:mt-4">
-                      <div className="text-[clamp(16px,4.5vw,22px)] sm:text-2xl lg:text-[1.6rem] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums whitespace-nowrap">
+                      <div className="mt-2 text-[1.4rem] sm:text-[1.65rem] font-semibold leading-none tracking-[-0.03em] text-white tabular-nums">
                         {spec.value}
                       </div>
-                      <p className="mt-1.5 sm:mt-2 text-[clamp(9.5px,2.55vw,12px)] sm:text-xs leading-snug text-[#949499]">
+
+                      <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[#949499]">
                         {spec.detail}
                       </p>
                     </div>
