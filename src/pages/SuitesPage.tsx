@@ -1,6 +1,6 @@
 import { FlexIcon, type FlexIconName } from '../components/FlexIcon';
 import { HeroTopStars } from '../components/HeroTopStars';
-import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from '../components/ScrollReveal';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { CaseStudyImage } from '../components/CaseStudiesShowcase';
 import { ConversionSection } from '../components/ConversionSection';
 import { CASE_STUDIES, INDUSTRY_SUITES, type SuiteId } from '../data/makkookData';
@@ -29,6 +29,73 @@ const SUITE_META: Record<
   retail: {
     bottleneck: 'Store Margin & Shelf Sync',
     icon: 'building',
+  },
+};
+
+const ENGINE_DETAILS: Record<string, { stage: string; summary: string }> = {
+  'Demand & Capacity Scenario Engine': {
+    stage: 'Ingest & Scope',
+    summary: 'Translates sales demand into capacity-feasible horizons across shared assets.',
+  },
+  'Multi-Horizon Production Planning Optimizer': {
+    stage: 'Plan Balance',
+    summary: 'Synchronizes quarterly, monthly, weekly, and daily plant schedules together.',
+  },
+  'Changeover-Aware Sequencing Engine': {
+    stage: 'Optimize Sequence',
+    summary: 'Sequences batches and crews across shared lines and furnaces to cut downtime.',
+  },
+  'Execution-Aware Replanning Engine': {
+    stage: 'Closed Loop',
+    summary: 'Re-optimizes live run-lists automatically when floor scrap or downtime hits.',
+  },
+  'Multi-Echelon Inventory Optimizer': {
+    stage: 'Ingest & Scope',
+    summary: 'Balances safety stock and replenishment targets across depots and locations.',
+  },
+  'Supplier Allocation & Procurement Engine': {
+    stage: 'Plan Balance',
+    summary: 'Weighs supplier MOQs, lead-time variance, and bulk discount trade-offs.',
+  },
+  'Perishability & Markdown Synchronization': {
+    stage: 'Optimize Sequence',
+    summary: 'Aligns shelf-life timelines and cold-chain pallet limits to eliminate waste.',
+  },
+  'Scenario Stress-Testing Engine': {
+    stage: 'Closed Loop',
+    summary: 'Tests network shifts and supply shocks before committing working capital.',
+  },
+  'Fleet Dispatch & Route Optimizer': {
+    stage: 'Ingest & Scope',
+    summary: 'Matches vehicles, routes, loads, and drivers to strict delivery windows.',
+  },
+  'Project & Shipment Delay Prediction Engine': {
+    stage: 'Plan Balance',
+    summary: 'Detects critical-path bottlenecks early before inbound delays cascade.',
+  },
+  'Depot Capacity Synchronization Engine': {
+    stage: 'Optimize Sequence',
+    summary: 'Coordinates warehouse dock slots, staging capacity, and multi-stop loads.',
+  },
+  'Driver & Shift Compliance Scheduler': {
+    stage: 'Closed Loop',
+    summary: 'Rebalances compliant driver and crew rosters as live route status shifts.',
+  },
+  'SKU-Store Replenishment Optimizer': {
+    stage: 'Ingest & Scope',
+    summary: 'Automates daily SKU replenishment across stores without safety-buffer bloat.',
+  },
+  'Dynamic Pricing & Markdown Engine': {
+    stage: 'Plan Balance',
+    summary: 'Calibrates shelf prices and clearance markdowns to protect gross margin.',
+  },
+  'Store Workforce Shift Scheduler': {
+    stage: 'Optimize Sequence',
+    summary: 'Aligns hourly store shift rosters directly to forecasted customer footfall.',
+  },
+  'Promo & Margin Trade-off Engine': {
+    stage: 'Closed Loop',
+    summary: 'Resolves promotional targets against stock limits in real time every day.',
   },
 };
 
@@ -415,78 +482,114 @@ export function SuitesPage({ activeSlug, onNavigate }: SuitesPageProps) {
               </ScrollReveal>
             </div>
 
-            {/* Full-Width Lower Band: 4-Column Optimization Engines + Connected Stack Sync */}
-            <div className="mt-10 sm:mt-12 border-t border-white/[0.08] pt-8 sm:pt-10">
-              <ScrollReveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium tracking-[0.04em] text-[#FF5A26] mb-1.5">
+            {/* Full-Width Lower Band: Open 2x2 Hairline Blueprint Matrix + Stack Row */}
+            <div className="mt-12 sm:mt-16 border-t border-white/[0.08] pt-8 sm:pt-12">
+              <ScrollReveal className="mb-7 sm:mb-9 grid grid-cols-1 items-end gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <p className="text-xs font-medium tracking-[0.04em] text-[#FF5A26] mb-2">
                     04 · Core Optimization Architecture
                   </p>
-                  <h2 className="text-[17px] sm:text-2xl font-semibold tracking-[-0.02em] text-white">
+                  <h2 className="text-[19px] sm:text-[28px] font-semibold leading-[1.18] tracking-[-0.025em] text-white text-balance">
                     Pre-Modeled Engines &amp; Live System Sync
                   </h2>
                 </div>
-                <span className="text-xs text-[#949499]">
-                  {activeSuite.engines.length} Optimization Modules · Live in weeks
-                </span>
+                <p className="lg:col-span-5 text-xs sm:text-sm leading-[1.6] text-[#949499] lg:text-right">
+                  {activeSuite.engines.length} domain-calibrated modules running in sequence above your
+                  existing stack—deployed in weeks with zero rip-and-replace.
+                </p>
               </ScrollReveal>
 
-              <ScrollStagger
-                key={`${activeSuite.id}-engines`}
-                className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4"
-              >
-                {activeSuite.engines.map((engine, i) => (
-                  <ScrollStaggerItem key={engine} className="flex">
-                    <div className="flex w-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#141414] p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-                      <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-                        <span className="text-2xl font-semibold leading-none tracking-[-0.03em] text-[#FF5A26] tabular-nums">
-                          0{i + 1}
-                        </span>
-                        <FlexIcon
-                          name={i === activeSuite.engines.length - 1 ? 'refresh' : 'arrow-right'}
-                          className="h-4 w-4 text-[#6E6E73]"
-                        />
-                      </div>
-                      <h3 className="text-base font-semibold leading-snug tracking-[-0.01em] text-white">
-                        {engine}
-                      </h3>
-                    </div>
-                  </ScrollStaggerItem>
-                ))}
-              </ScrollStagger>
+              {/* Open 2x2 Hairline Crosshair Grid (Zero Card Clutter) */}
+              <ScrollReveal key={`${activeSuite.id}-engines`} delay={0.04}>
+                <div className="grid grid-cols-1 border-y border-white/[0.08] md:grid-cols-2">
+                  {activeSuite.engines.map((engine, i) => {
+                    const isLast = i === activeSuite.engines.length - 1;
+                    const info = ENGINE_DETAILS[engine] ?? {
+                      stage: isLast ? 'Closed Loop' : 'Solver Stage',
+                      summary:
+                        'Pre-modeled optimization module synchronized directly with live operational constraints.',
+                    };
 
-              {/* Full-Width Bidirectional Stack Connector Bar */}
-              <div className="mt-4 flex flex-col justify-between gap-3.5 sm:gap-4 rounded-2xl border border-white/[0.08] bg-[#121214] px-4 py-4 sm:px-6 sm:py-4.5 lg:flex-row lg:items-center">
-                <div className="flex items-center gap-1.5 sm:gap-2.5 text-[clamp(8.5px,2.35vw,12px)] whitespace-nowrap">
-                  <span className="font-semibold text-[#FF5A26]">
-                    ↕ Bidirectional Sync
-                  </span>
-                  <span aria-hidden="true" className="text-white/20">
-                    ·
-                  </span>
-                  <span className="text-[#949499]">
-                    Runs above your live stack with zero rip-and-replace
-                  </span>
-                </div>
+                    const borderClasses =
+                      i === 0
+                        ? 'border-b border-white/[0.08] md:border-r'
+                        : i === 1
+                          ? 'border-b border-white/[0.08]'
+                          : i === 2
+                            ? 'border-b border-white/[0.08] md:border-b-0 md:border-r'
+                            : '';
 
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:gap-x-6">
-                  {activeSuite.integrations.map((integration, idx) => {
-                    const stackIcons: FlexIconName[] = ['database', 'layers', 'cpu'];
-                    const iconName = stackIcons[idx % stackIcons.length];
+                    const paddingClasses =
+                      i % 2 === 0
+                        ? 'py-6 sm:py-8 md:pr-8 lg:pr-10'
+                        : 'py-6 sm:py-8 md:pl-8 lg:pl-10';
+
                     return (
                       <div
-                        key={integration}
-                        className="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-[#E5E5EA]"
+                        key={engine}
+                        className={`flex flex-col justify-between ${borderClasses} ${paddingClasses}`}
                       >
-                        <FlexIcon
-                          name={iconName}
-                          className="h-3.5 w-3.5 text-[#949499] shrink-0"
-                        />
-                        <span>{integration}</span>
+                        <div className="flex items-center justify-between gap-4 mb-4 sm:mb-5">
+                          <span className="text-2xl sm:text-[28px] font-normal leading-none tracking-[-0.03em] text-[#FF5A26] tabular-nums">
+                            0{i + 1}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6E6E73]">
+                            <span>{info.stage}</span>
+                            <FlexIcon
+                              name={isLast ? 'refresh' : 'arrow-right'}
+                              className="h-3.5 w-3.5 text-[#949499]"
+                            />
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 className="text-base sm:text-lg font-semibold leading-snug tracking-[-0.015em] text-white">
+                            {engine}
+                          </h3>
+                          <p className="mt-2 max-w-xl text-xs sm:text-sm leading-[1.6] text-[#949499]">
+                            {info.summary}
+                          </p>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
+              </ScrollReveal>
+
+              {/* Open 4-Column Bidirectional System Stack Row */}
+              <div className="grid grid-cols-1 gap-5 pt-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:pt-8">
+                <div className="flex flex-col justify-center">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <span className="text-[#FF5A26]">↕</span>
+                    <span>Bidirectional Sync</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#949499]">
+                    Cloud, hybrid VPC, or on-premise OT containers connected live above your stack.
+                  </p>
+                </div>
+
+                {activeSuite.integrations.map((integration, idx) => {
+                  const stackIcons: FlexIconName[] = ['database', 'layers', 'cpu'];
+                  const iconName = stackIcons[idx % stackIcons.length];
+                  return (
+                    <div
+                      key={integration}
+                      className="flex items-start gap-3.5 lg:border-l lg:border-white/[0.08] lg:pl-6"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.1] bg-[#141414] text-[#C8C8CC]">
+                        <FlexIcon name={iconName} className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-[#6E6E73] tabular-nums">
+                          Layer 0{idx + 1} · Read &amp; Write
+                        </div>
+                        <div className="mt-0.5 text-sm font-medium text-[#E5E5EA] leading-snug">
+                          {integration}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
