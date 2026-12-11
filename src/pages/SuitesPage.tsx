@@ -118,64 +118,35 @@ export function SuitesPage({ activeSlug, onNavigate }: SuitesPageProps) {
       </section>
 
       {isOverview ? (
-        /* Open Architectural Suite Index (no boxes, clean horizontal editorial rows) */
+        /* Alternating Zig-Zag Suite Timeline Comparison */
         <section className="border-b border-white/[0.06] py-10 sm:py-14 lg:py-20">
           <div className="mx-auto w-full px-4 sm:px-8 lg:px-[max(2.5rem,2.8vw)]">
-            <div className="hidden lg:grid lg:grid-cols-12 lg:gap-10 px-3 pb-3 text-xs font-medium text-[#6E6E73]">
-              <div className="lg:col-span-4">Suite &amp; Connected Stack</div>
-              <div className="lg:col-span-4">Operational Scope</div>
-              <div className="lg:col-span-2">Primary Yield</div>
-              <div className="lg:col-span-2 text-right">Details</div>
-            </div>
-
-            <ScrollStagger className="border-y border-white/[0.08] divide-y divide-white/[0.08]">
-              {INDUSTRY_SUITES.map((suite) => {
+            <div className="relative space-y-10 lg:space-y-12">
+              {INDUSTRY_SUITES.map((suite, idx) => {
                 const meta = SUITE_META[suite.id];
-                const leadOutcome = suite.targetOutcomes[0];
-                return (
-                  <ScrollStaggerItem key={suite.id}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/suites/${suite.id}`)}
-                      className="group grid w-full grid-cols-1 gap-5 px-2 py-7 text-left transition-colors duration-150 hover:bg-white/[0.02] sm:px-3 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-9 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#FF5A26]"
-                    >
-                    <div className="lg:col-span-4">
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="font-semibold text-[#FF5A26] tabular-nums">
-                          {suite.index}
+                const primaryOutcome = suite.targetOutcomes[0];
+                const secondaryOutcome = suite.targetOutcomes[1];
+                const isCardLeft = idx % 2 === 0;
+                const isFirst = idx === 0;
+                const isLast = idx === INDUSTRY_SUITES.length - 1;
+
+                const suiteCard = (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/suites/${suite.id}`)}
+                    className="group flex w-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#141414] p-5 sm:p-7 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_20px_48px_-24px_rgba(0,0,0,0.85)] transition-all duration-200 hover:border-[#FF5A26]/45 hover:bg-[radial-gradient(circle_at_95%_5%,rgba(255,90,38,0.10),#141414_58%)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5A26]"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-xs min-w-0">
+                        <span className="lg:hidden font-semibold text-[#FF5A26] tabular-nums shrink-0">
+                          {suite.index} ·
                         </span>
-                        <span aria-hidden="true" className="text-white/20">
-                          ·
-                        </span>
-                        <span className="font-medium text-[#949499]">
+                        <span className="font-medium text-[#6E6E73] truncate">
                           {meta.bottleneck}
                         </span>
                       </div>
-                      <h2 className="mt-2 text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white transition-colors group-hover:text-[#FF5A26]">
-                        {suite.name}
-                      </h2>
-                      <p className="mt-2 text-xs text-[#6E6E73]">
-                        {suite.integrations.join(' · ')}
-                      </p>
-                    </div>
 
-                    <div className="lg:col-span-4">
-                      <p className="max-w-md text-sm leading-[1.65] text-[#949499]">
-                        {suite.executiveSummary}
-                      </p>
-                    </div>
-
-                    <div className="lg:col-span-2">
-                      <div className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-white tabular-nums">
-                        {leadOutcome.metric}
-                      </div>
-                      <p className="mt-1 text-xs leading-snug text-[#949499]">
-                        {leadOutcome.detail}
-                      </p>
-                    </div>
-
-                    <div className="lg:col-span-2 flex lg:justify-end">
-                      <span className="inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-[#161616] px-4 py-2 text-xs sm:text-sm font-medium text-[#E5E5EA] transition-colors group-hover:border-[#FF5A26] group-hover:text-white whitespace-nowrap shrink-0">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5EA] transition-colors group-hover:text-white whitespace-nowrap shrink-0">
                         <span>Explore {suite.shortName}</span>
                         <FlexIcon
                           name="arrow-right"
@@ -183,13 +154,83 @@ export function SuitesPage({ activeSlug, onNavigate }: SuitesPageProps) {
                         />
                       </span>
                     </div>
+
+                    <h2 className="mt-2.5 text-lg sm:text-[21px] font-semibold tracking-[-0.02em] text-white">
+                      {suite.name}
+                    </h2>
+                    <p className="mt-2 text-xs sm:text-[13px] leading-[1.6] text-[#949499]">
+                      {suite.executiveSummary}
+                    </p>
                   </button>
-                  </ScrollStaggerItem>
+                );
+
+                const outcomesBlock = (
+                  <div
+                    className={`flex flex-col px-1 ${
+                      isCardLeft
+                        ? 'items-start text-left lg:pl-2'
+                        : 'items-start text-left lg:items-end lg:text-right lg:pr-2'
+                    }`}
+                  >
+                    <div className="text-[22px] sm:text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-white tabular-nums">
+                      {primaryOutcome.metric}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#6E6E73]">
+                      {primaryOutcome.detail}
+                    </p>
+                    <div className="my-3.5 h-px w-full max-w-[340px] bg-white/[0.08]" />
+                    <div className="text-xs leading-relaxed">
+                      <span className="font-medium text-[#FF5A26] tabular-nums">
+                        {secondaryOutcome.metric}
+                      </span>
+                      <span aria-hidden="true" className="mx-1.5 text-[#6E6E73]">
+                        ·
+                      </span>
+                      <span className="text-[#6E6E73]">
+                        {secondaryOutcome.detail}
+                      </span>
+                    </div>
+                  </div>
+                );
+
+                return (
+                  <ScrollReveal
+                    key={suite.id}
+                    delay={idx * 0.04}
+                    className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_76px_1fr] lg:items-center lg:gap-0"
+                  >
+                    {/* Left Slot */}
+                    <div className={isCardLeft ? 'order-1' : 'order-2 lg:order-1'}>
+                      {isCardLeft ? suiteCard : outcomesBlock}
+                    </div>
+
+                    {/* Center Vertical Spine & Square Node */}
+                    <div className="hidden lg:flex lg:order-2 relative h-full min-h-[120px] items-center justify-center">
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute left-1/2 w-px -translate-x-1/2 bg-[#222222] ${
+                          isFirst
+                            ? 'top-1/2 -bottom-7'
+                            : isLast
+                              ? '-top-7 bottom-1/2'
+                              : '-top-7 -bottom-7'
+                        }`}
+                      />
+                      <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-[#FF5A26]/25 bg-[#191210] text-xs font-semibold text-[#FF5A26] tabular-nums shadow-[0_0_0_6px_#0F0F0F]">
+                        {suite.index}
+                      </span>
+                    </div>
+
+                    {/* Right Slot */}
+                    <div className={isCardLeft ? 'order-2 lg:order-3' : 'order-1 lg:order-3'}>
+                      {isCardLeft ? outcomesBlock : suiteCard}
+                    </div>
+                  </ScrollReveal>
                 );
               })}
-            </ScrollStagger>
+            </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-10 sm:mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6">
               <p className="text-sm text-[#949499]">
                 Deploy any suite standalone or synchronize all four on one shared{' '}
                 <strong className="font-medium text-white">DIOS</strong> core.

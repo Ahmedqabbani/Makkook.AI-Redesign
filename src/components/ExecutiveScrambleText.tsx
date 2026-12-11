@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const UPPER_GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
 const LOWER_GLYPHS = 'abcdefghjkmnpqrstuvwxyz023456789';
@@ -26,25 +26,29 @@ export function ExecutiveScrambleText({
   frameIntervalMs = 52,
 }: ExecutiveScrambleTextProps) {
   const containerRef = useRef<HTMLSpanElement | null>(null);
+  const chars = useMemo(() => Array.from(text), [text]);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [hasEnteredView, setHasEnteredView] = useState(false);
-  const [lockedCount, setLockedCount] = useState(() =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? text.length
-      : 0,
+  const [frameState, setFrameState] = useState<{ lockedCount: number; tickSeed: number }>(
+    () => ({
+      lockedCount:
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? text.length
+          : 0,
+      tickSeed: 0,
+    }),
   );
-  const [tickSeed, setTickSeed] = useState(0);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleChange = () => {
       setPrefersReducedMotion(mediaQuery.matches);
       if (mediaQuery.matches) {
-        setLockedCount(text.length);
+        setFrameState({ lockedCount: text.length, tickSeed: 0 });
       }
     };
     mediaQuery.addEventListener('change', handleChange);
@@ -54,7 +58,7 @@ export function ExecutiveScrambleText({
   useEffect(() => {
     if (prefersReducedMotion) {
       setHasEnteredView(true);
-      setLockedCount(text.length);
+      setFrameState({ lockedCount: text.length, tickSeed: 0 });
       return;
     }
 
@@ -103,8 +107,9 @@ export function ExecutiveScrambleText({
   useEffect(() => {
     if (prefersReducedMotion || !hasEnteredView) return;
 
-    setLockedCount(0);
-    setTickSeed(1);
+    let lastLocked = 0;
+    let currentSeed = 1;
+    setFrameState({ lockedCount: 0, tickSeed: 1 });
 
     const startTime = performance.now();
     let lastGlyphUpdate = startTime;
@@ -115,19 +120,21 @@ export function ExecutiveScrambleText({
       const progress = Math.min(elapsed / durationMs, 1);
       // Slight ease-out sweep so the final "(DIOS)" locks in crisply
       const eased = 1 - Math.pow(1 - progress, 1.35);
-      const nextLocked = Math.floor(eased * text.length);
+      const nextLocked = progress < 1 ? Math.floor(eased * text.length) : text.length;
+      const shouldAdvanceGlyph = now - lastGlyphUpdate >= frameIntervalMs;
 
-      setLockedCount(nextLocked);
-
-      if (now - lastGlyphUpdate >= frameIntervalMs) {
+      if (shouldAdvanceGlyph) {
         lastGlyphUpdate = now;
-        setTickSeed((s) => s + 1);
+        currentSeed += 1;
+      }
+
+      if (nextLocked !== lastLocked || shouldAdvanceGlyph) {
+        lastLocked = nextLocked;
+        setFrameState({ lockedCount: nextLocked, tickSeed: currentSeed });
       }
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(step);
-      } else {
-        setLockedCount(text.length);
       }
     }
 
@@ -137,52 +144,51 @@ export function ExecutiveScrambleText({
     };
   }, [hasEnteredView, prefersReducedMotion, text, durationMs, frameIntervalMs]);
 
+  const { lockedCount, tickSeed } = frameState;
   const isDecoding = !prefersReducedMotion && hasEnteredView && lockedCount < text.length;
 
   return (
     <span ref={containerRef} className={className} aria-label={text}>
       <span aria-hidden="true">
-        {Array.from(text).map((char, index) => {
-          if (prefersReducedMotion || (!isDecoding && hasEnteredView)) {
-            return char;
-          }
-
-          if (!hasEnteredView) {
-            return (
-              <span key={index} className="text-[#949499]/50">
-                {char === ' ' ? ' ' : pickGlyph(char, index * 7 + 3)}
-              </span>
-            );
-          }
-
-          if (index < lockedCount) {
-            return (
-              <span key={index} className="text-white">
-                {char}
-              </span>
-            );
-          }
-
-          if (char === ' ') {
-            return ' ';
-          }
-
-          const isFrontier = index <= lockedCount + 1;
-          const scrambled = pickGlyph(char, index * 13 + tickSeed * 17);
-
-          return (
-            <span
-              key={index}
-              className={
-                isFrontier
-                  ? 'text-[#FF5A26] transition-colors duration-75'
-                  : 'text-[#949499]/65'
+        {prefersReducedMotion || (!isDecoding && hasEnteredView)
+          ? text
+          : chars.map((char, index) => {
+              if (!hasEnteredView) {
+                return (
+                  <span key={index} className="text-[#949499]/50">
+                    {char === ' ' ? ' ' : pickGlyph(char, index * 7 + 3)}
+                  </span>
+                );
               }
-            >
-              {scrambled}
-            </span>
-          );
-        })}
+
+              if (index < lockedCount) {
+                return (
+                  <span key={index} className="text-white">
+                    {char}
+                  </span>
+                );
+              }
+
+              if (char === ' ') {
+                return ' ';
+              }
+
+              const isFrontier = index <= lockedCount + 1;
+              const scrambled = pickGlyph(char, index * 13 + tickSeed * 17);
+
+              return (
+                <span
+                  key={index}
+                  className={
+                    isFrontier
+                      ? 'text-[#FF5A26] transition-colors duration-75'
+                      : 'text-[#949499]/65'
+                  }
+                >
+                  {scrambled}
+                </span>
+              );
+            })}
       </span>
     </span>
   );

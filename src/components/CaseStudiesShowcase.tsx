@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlexIcon } from './FlexIcon';
 import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from './ScrollReveal';
 import { CASE_STUDIES, type CaseStudy } from '../data/makkookData';
@@ -63,6 +63,10 @@ export function CaseStudyImage({
   className: string;
 }) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed) {
     return (

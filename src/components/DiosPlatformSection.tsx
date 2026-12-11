@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlexIcon, type FlexIconName } from './FlexIcon';
 import { ScrollReveal } from './ScrollReveal';
 import { CREDIBILITY_METRICS } from '../data/makkookData';
@@ -21,25 +21,36 @@ function AnimatedMetricNumber({
   active: boolean;
   durationMs?: number;
 }) {
-  const { target, suffix } = parseMetricValue(value);
-  const [count, setCount] = useState<number>(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return target;
-    }
-    return 0;
-  });
+  const { target, suffix } = useMemo(() => parseMetricValue(value), [value]);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const initialCount = prefersReducedMotion ? target : 0;
+  const [count, setCount] = useState<number>(initialCount);
+  const lastCountRef = useRef<number>(initialCount);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => {
+      setPrefersReducedMotion(mediaQuery.matches);
+      if (mediaQuery.matches && lastCountRef.current !== target) {
+        lastCountRef.current = target;
+        setCount(target);
+      }
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, [target]);
 
   useEffect(() => {
     if (!active) return;
 
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setCount(target);
+    if (prefersReducedMotion) {
+      if (lastCountRef.current !== target) {
+        lastCountRef.current = target;
+        setCount(target);
+      }
       return;
     }
 
@@ -51,12 +62,15 @@ function AnimatedMetricNumber({
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / durationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(eased * target));
+      const nextCount = progress < 1 ? Math.round(eased * target) : target;
+
+      if (nextCount !== lastCountRef.current) {
+        lastCountRef.current = nextCount;
+        setCount(nextCount);
+      }
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
-      } else {
-        setCount(target);
       }
     }
 
@@ -64,7 +78,7 @@ function AnimatedMetricNumber({
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };
-  }, [active, target, durationMs]);
+  }, [active, prefersReducedMotion, target, durationMs]);
 
   return (
     <span>
@@ -108,11 +122,28 @@ export function CredibilityBand() {
           observer.disconnect();
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.1 },
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    const rafId = window.requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      if (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.top < window.innerHeight &&
+        rect.bottom > 0
+      ) {
+        setMetricsVisible(true);
+        observer.disconnect();
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, []);
 
   const scienceMetrics = CREDIBILITY_METRICS.filter(

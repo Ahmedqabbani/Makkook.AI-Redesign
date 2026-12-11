@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { FlexIcon, type FlexIconName } from '../components/FlexIcon';
 import { HeroTopStars } from '../components/HeroTopStars';
 import {
@@ -200,7 +200,7 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
           </div>
 
           {/* Connected Signal Rail Flow (Horizontal Node Track on Desktop, Vertical Spine on Mobile) */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.78, delay: 0.14, ease: DIOS_EASE }}
@@ -225,7 +225,7 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
                       {!isLast ? (
                         <div
                           aria-hidden="true"
-                          className="hidden lg:block h-px flex-1 -mr-5 bg-gradient-to-r from-[#FF5A26]/40 via-white/[0.14] to-white/[0.08]"
+                          className="hidden lg:block h-px flex-1 -mr-5 bg-white/[0.12]"
                         />
                       ) : (
                         <div
@@ -238,7 +238,7 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
                       {!isLast && (
                         <div
                           aria-hidden="true"
-                          className="lg:hidden w-px flex-1 my-1.5 bg-gradient-to-b from-[#FF5A26]/35 to-white/[0.08]"
+                          className="lg:hidden w-px flex-1 my-1.5 bg-white/[0.12]"
                         />
                       )}
                     </div>
@@ -269,7 +269,7 @@ export function DiosPage({ onNavigate }: DiosPageProps) {
                 );
               })}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 

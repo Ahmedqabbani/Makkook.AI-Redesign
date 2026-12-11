@@ -62,9 +62,6 @@ function MultiSiteSolverUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="solver-card-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -78,7 +75,8 @@ function MultiSiteSolverUiSvg() {
         opacity="0.85"
       />
 
-      <g filter="url(#solver-card-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"
@@ -257,9 +255,6 @@ function BusinessGuardrailsUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="guardrails-card-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -273,7 +268,8 @@ function BusinessGuardrailsUiSvg() {
         opacity="0.85"
       />
 
-      <g filter="url(#guardrails-card-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"
@@ -432,9 +428,6 @@ function ClosedLoopDispatchUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="loop-card-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -448,7 +441,8 @@ function ClosedLoopDispatchUiSvg() {
         opacity="0.85"
       />
 
-      <g filter="url(#loop-card-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"
@@ -657,9 +651,6 @@ function BeforeLatencyUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="before-latency-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -673,7 +664,8 @@ function BeforeLatencyUiSvg() {
         opacity="0.7"
       />
 
-      <g filter="url(#before-latency-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"
@@ -852,9 +844,6 @@ function BeforeOwnershipUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="before-guardrails-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -868,7 +857,8 @@ function BeforeOwnershipUiSvg() {
         opacity="0.7"
       />
 
-      <g filter="url(#before-guardrails-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"
@@ -1027,9 +1017,6 @@ function BeforeExecutionUiSvg() {
           <stop offset="84%" stopColor="#141414" stopOpacity="0.92" />
           <stop offset="100%" stopColor="#141414" stopOpacity="1" />
         </linearGradient>
-        <filter id="before-loop-shadow" x="-10%" y="-10%" width="120%" height="130%">
-          <feDropShadow dx="0" dy="14" stdDeviation="12" floodColor="#000000" floodOpacity="0.6" />
-        </filter>
       </defs>
 
       <rect
@@ -1043,7 +1030,8 @@ function BeforeExecutionUiSvg() {
         opacity="0.7"
       />
 
-      <g filter="url(#before-loop-shadow)">
+      <rect x="20" y="34" width="380" height="244" rx="18" fill="rgba(0,0,0,0.42)" />
+      <g>
         <rect
           x="24"
           y="26"

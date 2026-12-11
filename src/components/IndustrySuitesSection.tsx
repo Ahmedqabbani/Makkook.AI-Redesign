@@ -9,13 +9,16 @@ interface IndustrySuitesSectionProps {
 
 export function IndustrySuitesSection({ onNavigate }: IndustrySuitesSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     let rafId = 0;
+    let isNearViewport = true;
 
     function updateActiveFromScroll() {
       rafId = 0;
+      if (!isNearViewport) return;
       const anchorY = (window.innerHeight || 900) * 0.45;
       let closestIdx = 0;
       let closestDist = Number.POSITIVE_INFINITY;
@@ -31,12 +34,27 @@ export function IndustrySuitesSection({ onNavigate }: IndustrySuitesSectionProps
         }
       });
 
-      setActiveIndex(closestIdx);
+      setActiveIndex((prev) => (prev === closestIdx ? prev : closestIdx));
     }
 
     function onScroll() {
-      if (rafId !== 0) return;
+      if (!isNearViewport || rafId !== 0) return;
       rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    }
+
+    let observer: IntersectionObserver | null = null;
+    if (sectionRef.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((entry) => entry.isIntersecting);
+          isNearViewport = visible;
+          if (visible) {
+            onScroll();
+          }
+        },
+        { rootMargin: '200px 0px' },
+      );
+      observer.observe(sectionRef.current);
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -44,6 +62,7 @@ export function IndustrySuitesSection({ onNavigate }: IndustrySuitesSectionProps
     updateActiveFromScroll();
 
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
@@ -52,6 +71,7 @@ export function IndustrySuitesSection({ onNavigate }: IndustrySuitesSectionProps
 
   return (
     <section
+      ref={sectionRef}
       id="industry-suites"
       className="scroll-mt-16 border-b border-white/[0.06] py-12 sm:py-16 lg:py-24"
     >

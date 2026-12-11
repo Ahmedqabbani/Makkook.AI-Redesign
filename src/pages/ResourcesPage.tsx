@@ -174,6 +174,7 @@ export function ResourcesPage({ onNavigate }: ResourcesPageProps) {
       <dialog
         ref={dialogRef}
         onCancel={() => setActiveArticle(null)}
+        onClose={() => setActiveArticle(null)}
         onClick={(e) => {
           if (e.target === dialogRef.current) setActiveArticle(null);
         }}

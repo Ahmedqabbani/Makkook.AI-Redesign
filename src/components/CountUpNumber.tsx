@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface ParsedMetric {
   prefix: string;
@@ -20,6 +20,10 @@ function parseMetric(raw: string): ParsedMetric | null {
   };
 }
 
+function formatMetricNumber(val: number, decimals: number): string {
+  return decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+}
+
 interface CountUpNumberProps {
   value: string;
   durationMs?: number;
@@ -31,7 +35,7 @@ export function CountUpNumber({
   durationMs = 1450,
   className,
 }: CountUpNumberProps) {
-  const parsed = parseMetric(value);
+  const parsed = useMemo(() => parseMetric(value), [value]);
   const containerRef = useRef<HTMLSpanElement | null>(null);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
@@ -39,23 +43,21 @@ export function CountUpNumber({
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [hasEnteredView, setHasEnteredView] = useState(false);
-  const [current, setCurrent] = useState<number>(() => {
-    if (!parsed) return 0;
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return parsed.target;
-    }
-    return 0;
-  });
+
+  const initialFormatted = parsed
+    ? formatMetricNumber(prefersReducedMotion ? parsed.target : 0, parsed.decimals)
+    : '';
+  const [displayNumber, setDisplayNumber] = useState<string>(initialFormatted);
+  const lastFormattedRef = useRef<string>(initialFormatted);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleChange = () => {
       setPrefersReducedMotion(mediaQuery.matches);
       if (mediaQuery.matches && parsed) {
-        setCurrent(parsed.target);
+        const finalStr = formatMetricNumber(parsed.target, parsed.decimals);
+        lastFormattedRef.current = finalStr;
+        setDisplayNumber(finalStr);
       }
     };
     mediaQuery.addEventListener('change', handleChange);
@@ -65,7 +67,11 @@ export function CountUpNumber({
   useEffect(() => {
     if (!parsed || prefersReducedMotion) {
       setHasEnteredView(true);
-      if (parsed) setCurrent(parsed.target);
+      if (parsed) {
+        const finalStr = formatMetricNumber(parsed.target, parsed.decimals);
+        lastFormattedRef.current = finalStr;
+        setDisplayNumber(finalStr);
+      }
       return;
     }
 
@@ -109,26 +115,30 @@ export function CountUpNumber({
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [prefersReducedMotion, value]);
+  }, [prefersReducedMotion, parsed]);
 
   useEffect(() => {
     if (!parsed || prefersReducedMotion || !hasEnteredView) return;
 
     let rafId = 0;
     let startTime: number | null = null;
-    const target = parsed.target;
+    const { target, decimals } = parsed;
 
     function tick(now: number) {
       if (startTime === null) startTime = now;
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / durationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setCurrent(eased * target);
+      const nextValue = progress < 1 ? eased * target : target;
+      const nextFormatted = formatMetricNumber(nextValue, decimals);
+
+      if (nextFormatted !== lastFormattedRef.current) {
+        lastFormattedRef.current = nextFormatted;
+        setDisplayNumber(nextFormatted);
+      }
 
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
-      } else {
-        setCurrent(target);
       }
     }
 
@@ -136,7 +146,7 @@ export function CountUpNumber({
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
     };
-  }, [hasEnteredView, prefersReducedMotion, value, durationMs]);
+  }, [hasEnteredView, prefersReducedMotion, parsed, durationMs]);
 
   if (!parsed) {
     return (
@@ -146,16 +156,11 @@ export function CountUpNumber({
     );
   }
 
-  const formatted =
-    parsed.decimals > 0
-      ? current.toFixed(parsed.decimals)
-      : String(Math.round(current));
-
   return (
     <span ref={containerRef} className={className} aria-label={value}>
       <span aria-hidden="true">
         {parsed.prefix}
-        {formatted}
+        {displayNumber}
         {parsed.suffix}
       </span>
     </span>

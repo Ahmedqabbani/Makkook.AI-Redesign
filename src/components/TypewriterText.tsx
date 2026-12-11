@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type TypewriterPhase = 'typing' | 'holding' | 'erasing' | 'waiting';
 
@@ -19,9 +19,14 @@ export function TypewriterText({
   holdMs = 3600,
   waitMs = 480,
 }: TypewriterTextProps) {
+  const containerRef = useRef<HTMLSpanElement | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [isInView, setIsInView] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document !== 'undefined' ? !document.hidden : true,
   );
   const [typedCount, setTypedCount] = useState(() =>
     typeof window !== 'undefined' &&
@@ -45,7 +50,33 @@ export function TypewriterText({
   }, [text]);
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    const onVisibilityChange = () => {
+      setIsPageVisible(!document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || !isInView || !isPageVisible) return;
 
     let delay = typingMs;
     if (phase === 'holding') delay = holdMs;
@@ -73,13 +104,25 @@ export function TypewriterText({
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [phase, typedCount, text, typingMs, erasingMs, holdMs, waitMs, prefersReducedMotion]);
+  }, [
+    phase,
+    typedCount,
+    text,
+    typingMs,
+    erasingMs,
+    holdMs,
+    waitMs,
+    prefersReducedMotion,
+    isInView,
+    isPageVisible,
+  ]);
 
   const isActivelyTyping =
     !prefersReducedMotion && (phase === 'typing' || phase === 'erasing');
 
   return (
     <span
+      ref={containerRef}
       className={`relative inline-block whitespace-nowrap ${className}`}
       aria-label={text}
     >

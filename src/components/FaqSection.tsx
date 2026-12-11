@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { FlexIcon } from './FlexIcon';
 import { DIOS_EASE, ScrollReveal, ScrollStagger, ScrollStaggerItem } from './ScrollReveal';
 import { EXECUTIVE_FAQS } from '../data/makkookData';
@@ -133,7 +133,7 @@ export function FaqSection() {
 
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
+                      <m.div
                         id={panelId}
                         role="region"
                         aria-labelledby={triggerId}
@@ -150,7 +150,7 @@ export function FaqSection() {
                             </p>
                           </div>
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </ScrollStaggerItem>

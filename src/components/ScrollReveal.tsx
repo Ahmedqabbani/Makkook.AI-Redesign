@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {
-  motion,
+  m,
   useScroll,
   useSpring,
   useTransform,
@@ -25,16 +25,16 @@ export function ScrollProgressRail() {
   const opacity = useTransform(scrollYProgress, [0, 0.015], [0, 1]);
 
   return (
-    <motion.div
+    <m.div
       aria-hidden="true"
       style={{ opacity }}
       className="pointer-events-none fixed top-0 left-0 right-0 z-[60] h-[2px] bg-white/[0.04]"
     >
-      <motion.div
+      <m.div
         style={{ scaleX }}
         className="h-full w-full origin-left bg-gradient-to-r from-[#FF5A26]/75 via-[#FF5A26] to-[#FF7B47] shadow-[0_0_10px_rgba(255,90,38,0.6)]"
       />
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -65,7 +65,7 @@ export function ScrollReveal({
           : { x: 0, y: 0 };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, ...initialOffset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={DIOS_VIEWPORT}
@@ -73,7 +73,7 @@ export function ScrollReveal({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -101,7 +101,7 @@ export function ScrollStagger({
   };
 
   return (
-    <motion.div
+    <m.div
       initial="hidden"
       whileInView="visible"
       viewport={DIOS_VIEWPORT}
@@ -109,7 +109,7 @@ export function ScrollStagger({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -149,8 +149,8 @@ export function ScrollStaggerItem({
       : staggerItemVariants;
 
   return (
-    <motion.div variants={variants} className={className}>
+    <m.div variants={variants} className={className}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }

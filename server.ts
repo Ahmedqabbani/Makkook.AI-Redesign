@@ -51,6 +51,7 @@ async function forwardWebhook(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ eventType, ...payload }),
+      signal: AbortSignal.timeout(5000),
     });
   } catch (err) {
     console.warn(`[CRM webhook warning] Failed to forward ${eventType}:`, err);
@@ -59,6 +60,11 @@ async function forwardWebhook(
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -71,21 +77,27 @@ async function startServer() {
     const email = typeof body.email === 'string' ? body.email : '';
     const company = typeof body.company === 'string' ? body.company : '';
     const suite = typeof body.suite === 'string' ? body.suite : 'manufacturing';
+    const hosting =
+      body.hosting === 'on-premise' || body.hosting === 'cloud' || body.hosting === 'talk-first'
+        ? body.hosting
+        : 'talk-first';
     const bottleneck = typeof body.bottleneck === 'string' ? body.bottleneck : '';
     const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage : '/';
+
+    const normalizedSuite =
+      suite === 'manufacturing' ||
+      suite === 'supply-chain' ||
+      suite === 'logistics' ||
+      suite === 'retail' ||
+      suite === 'other'
+        ? suite
+        : 'other';
 
     const validation = validateAssessmentForm({
       fullName,
       email,
       company,
-      suite:
-        suite === 'manufacturing' ||
-        suite === 'supply-chain' ||
-        suite === 'logistics' ||
-        suite === 'retail' ||
-        suite === 'other'
-          ? suite
-          : 'other',
+      suite: normalizedSuite,
       bottleneck,
     });
 
@@ -106,19 +118,20 @@ async function startServer() {
       fullName: fullName.trim(),
       email: email.trim().toLowerCase(),
       company: company.trim(),
-      suite,
+      suite: normalizedSuite,
+      hosting,
       bottleneck: bottleneck.trim().slice(0, 2000),
       sourcePage: sourcePage.slice(0, 120),
     };
 
     try {
       await appendJsonRecord(ASSESSMENTS_FILE, record);
-      await forwardWebhook('assessment_request', record);
       res.status(201).json({
         ok: true,
         referenceId,
         recordedAt,
       });
+      void forwardWebhook('assessment_request', record);
     } catch (err) {
       console.error('Failed to persist assessment request:', err);
       res.status(500).json({
@@ -158,12 +171,12 @@ async function startServer() {
 
     try {
       await appendJsonRecord(WEBINAR_FILE, record);
-      await forwardWebhook('webinar_registration', record);
       res.status(201).json({
         ok: true,
         referenceId,
         recordedAt,
       });
+      void forwardWebhook('webinar_registration', record);
     } catch (err) {
       console.error('Failed to persist webinar registration:', err);
       res.status(500).json({
@@ -182,6 +195,8 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const hashedAssetRegex = /\.[a-f0-9]{8,}\./i;
+    const staticMediaRegex = /\.(webp|png|jpg|jpeg|svg|ico|woff2)$/i;
     app.use(
       express.static(distDir, {
         etag: true,
@@ -190,10 +205,10 @@ async function startServer() {
             res.setHeader('Cache-Control', 'no-cache');
           } else if (
             filePath.includes(`${path.sep}assets${path.sep}`) &&
-            /\.[a-f0-9]{8,}\./i.test(filePath)
+            hashedAssetRegex.test(filePath)
           ) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-          } else if (/\.(webp|png|jpg|jpeg|svg|ico|woff2)$/i.test(filePath)) {
+          } else if (staticMediaRegex.test(filePath)) {
             res.setHeader('Cache-Control', 'public, max-age=604800');
           }
         },

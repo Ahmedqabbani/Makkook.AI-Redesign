@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
 import { FlexIcon } from './FlexIcon';
 import { HeroTopStars } from './HeroTopStars';
 import { DIOS_EASE, ScrollReveal } from './ScrollReveal';
@@ -33,7 +33,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
     >
       <HeroTopStars />
       {/* Centered volumetric burnt-orange spotlight spanning behind top navbar, hero copy & widescreen video */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         style={{ y: spotlightY, opacity: spotlightOpacity }}
         className="pointer-events-none absolute -top-24 left-1/2 h-[680px] w-[1320px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,94,38,0.28)_0%,rgba(210,68,22,0.14)_44%,rgba(15,15,15,0)_78%)] blur-2xl"
@@ -90,7 +90,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         </div>
 
         {/* Full-Width Widescreen Video Stage with Custom Play Facade */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.82, delay: 0.1, ease: DIOS_EASE }}
@@ -160,7 +160,7 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </button>
             )}
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Full-Width Enterprise Trust Marquee Strip */}
         <ScrollReveal

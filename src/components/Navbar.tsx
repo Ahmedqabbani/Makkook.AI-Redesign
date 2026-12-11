@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { prefetchRoute } from '../App';
 import { FlexIcon } from './FlexIcon';
 import type { AppRoute } from '../utils/navigationAndForms';
 
@@ -64,6 +65,8 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               <a
                 key={item.path}
                 href={item.path}
+                onMouseEnter={() => prefetchRoute(item.path)}
+                onFocus={() => prefetchRoute(item.path)}
                 onClick={(e) => handleLinkClick(e, item.path)}
                 aria-current={active ? 'page' : undefined}
                 className={`text-[13.5px] transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-8 decoration-[#FF5A26] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5A26] ${

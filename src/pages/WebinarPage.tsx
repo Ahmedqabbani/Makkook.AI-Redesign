@@ -41,6 +41,10 @@ export function WebinarPage({ onNavigate }: WebinarPageProps) {
       const apiRes = await fetch('/api/webinar-registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal:
+          typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+            ? AbortSignal.timeout(8000)
+            : undefined,
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: email.trim(),

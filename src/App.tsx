@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ScrollProgressRail } from './components/ScrollReveal';
@@ -8,24 +8,45 @@ import { HomePage } from './pages/HomePage';
 import { parseRoute } from './utils/navigationAndForms';
 import { applyRouteSeo } from './utils/seo';
 
-const AboutPage = lazy(() =>
-  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
-);
-const DiosPage = lazy(() =>
-  import('./pages/DiosPage').then((m) => ({ default: m.DiosPage })),
-);
-const SuitesPage = lazy(() =>
-  import('./pages/SuitesPage').then((m) => ({ default: m.SuitesPage })),
-);
-const CasesPage = lazy(() =>
-  import('./pages/CasesPage').then((m) => ({ default: m.CasesPage })),
-);
+const loadAboutPage = () => import('./pages/AboutPage');
+const loadDiosPage = () => import('./pages/DiosPage');
+const loadSuitesPage = () => import('./pages/SuitesPage');
+const loadCasesPage = () => import('./pages/CasesPage');
+const loadResourcesPage = () => import('./pages/ResourcesPage');
+const loadWebinarPage = () => import('./pages/WebinarPage');
+
+const AboutPage = lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })));
+const DiosPage = lazy(() => loadDiosPage().then((m) => ({ default: m.DiosPage })));
+const SuitesPage = lazy(() => loadSuitesPage().then((m) => ({ default: m.SuitesPage })));
+const CasesPage = lazy(() => loadCasesPage().then((m) => ({ default: m.CasesPage })));
 const ResourcesPage = lazy(() =>
-  import('./pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage })),
+  loadResourcesPage().then((m) => ({ default: m.ResourcesPage })),
 );
 const WebinarPage = lazy(() =>
-  import('./pages/WebinarPage').then((m) => ({ default: m.WebinarPage })),
+  loadWebinarPage().then((m) => ({ default: m.WebinarPage })),
 );
+
+const ROUTE_PRELOADERS: Record<string, () => Promise<unknown>> = {
+  '/about-us': loadAboutPage,
+  '/dios': loadDiosPage,
+  '/suites': loadSuitesPage,
+  '/cases': loadCasesPage,
+  '/resources': loadResourcesPage,
+  '/events/webinar': loadWebinarPage,
+};
+
+export function prefetchRoute(path: string): void {
+  const basePath =
+    path.startsWith('/suites/')
+      ? '/suites'
+      : path.startsWith('/cases/')
+        ? '/cases'
+        : path;
+  const loader = ROUTE_PRELOADERS[basePath];
+  if (loader) {
+    void loader();
+  }
+}
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
@@ -38,6 +59,19 @@ export default function App() {
   useEffect(() => {
     applyRouteSeo(route);
   }, [route]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash;
+    if (hash === '#conversion-band' || hash === '#faq') {
+      const targetId = hash.slice(1);
+      requestAnimationFrame(() => {
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (!pendingScrollIdRef.current) return;
@@ -87,30 +121,32 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0F0F0F] text-[#949499] flex flex-col">
-        <ScrollProgressRail />
-        <StarDropBackground />
-        <Navbar currentPage={route.page} onNavigate={navigate} />
-        <main className="relative z-10 flex-1">
-          <Suspense
-            fallback={<div className="min-h-screen bg-[#0F0F0F]" aria-busy="true" />}
-          >
-            {route.page === 'home' && <HomePage onNavigate={navigate} />}
-            {route.page === 'about' && <AboutPage onNavigate={navigate} />}
-            {route.page === 'dios' && <DiosPage onNavigate={navigate} />}
-            {route.page === 'suites' && (
-              <SuitesPage activeSlug={route.suiteSlug} onNavigate={navigate} />
-            )}
-            {route.page === 'cases' && (
-              <CasesPage caseSlug={route.caseSlug} onNavigate={navigate} />
-            )}
-            {route.page === 'resources' && <ResourcesPage onNavigate={navigate} />}
-            {route.page === 'webinar' && <WebinarPage onNavigate={navigate} />}
-          </Suspense>
-        </main>
-        <Footer onNavigate={navigate} />
-      </div>
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <div className="relative min-h-screen bg-[#0F0F0F] text-[#949499] flex flex-col">
+          <ScrollProgressRail />
+          <StarDropBackground />
+          <Navbar currentPage={route.page} onNavigate={navigate} />
+          <main className="relative z-10 flex-1">
+            <Suspense
+              fallback={<div className="min-h-screen bg-[#0F0F0F]" aria-busy="true" />}
+            >
+              {route.page === 'home' && <HomePage onNavigate={navigate} />}
+              {route.page === 'about' && <AboutPage onNavigate={navigate} />}
+              {route.page === 'dios' && <DiosPage onNavigate={navigate} />}
+              {route.page === 'suites' && (
+                <SuitesPage activeSlug={route.suiteSlug} onNavigate={navigate} />
+              )}
+              {route.page === 'cases' && (
+                <CasesPage caseSlug={route.caseSlug} onNavigate={navigate} />
+              )}
+              {route.page === 'resources' && <ResourcesPage onNavigate={navigate} />}
+              {route.page === 'webinar' && <WebinarPage onNavigate={navigate} />}
+            </Suspense>
+          </main>
+          <Footer onNavigate={navigate} />
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

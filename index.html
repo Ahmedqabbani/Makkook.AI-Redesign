@@ -35,11 +35,17 @@
     />
     <meta name="twitter:image" content="/assets/makkook/hero-craft.webp" />
 
-    <!-- Preconnects for typography & hero media -->
+    <!-- Preconnects & LCP preload for typography & hero media -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
     <link rel="dns-prefetch" href="https://i.ytimg.com" />
+    <link
+      rel="preload"
+      as="image"
+      href="https://i.ytimg.com/vi/RYUfn1B1uyM/maxresdefault.jpg"
+      fetchpriority="high"
+    />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"

@@ -12,6 +12,7 @@ const ALLIANCE_MEMBERS: {
   layer: string;
   name: string;
   role: string;
+  url?: string;
   highlight?: boolean;
 }[] = [
   {
@@ -25,19 +26,22 @@ const ALLIANCE_MEMBERS: {
     index: '02',
     layer: 'Institutional Launchpad',
     name: 'ITIDA EME',
-    role: 'Electronics and industrial innovation backing hosted at Imhotep IDC.',
+    role: 'Egypt Makes Electronics (EME) initiative backing industrial & deep-tech innovation at Imhotep IDC.',
+    url: 'https://itida.gov.eg/English/Programs/egyptmakeselectronics/Pages/default.aspx',
   },
   {
     index: '03',
     layer: 'Smart Factory & PLM',
     name: 'Promech Group',
-    role: 'CAD/CAM engineering, manufacturing systems, and industrial floor modernization.',
+    role: 'CAD/CAM, 3DEXPERIENCE PLM engineering, 3D metrology, and industrial manufacturing modernization.',
+    url: 'https://promech-group.com/',
   },
   {
     index: '04',
-    layer: 'Enterprise Execution',
+    layer: 'Industrial Digitization',
     name: 'Fruitful Solutions',
-    role: 'Localized ERP integration, operational workflows, and enterprise deployment.',
+    role: 'End-to-end industrial digitization, machine vision, cloud workflows, and smart enterprise systems.',
+    url: 'https://fruitful.solutions/',
   },
 ];
 
@@ -391,36 +395,64 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 </h3>
                 <p className="mt-3 text-sm leading-[1.65] text-[#949499]">
                   Four complementary institutions spanning mathematical decision
-                  solvers, smart factory PLM, institutional backing, and enterprise ERP
-                  rollout.
+                  solvers, institutional electronics backing, smart factory PLM,
+                  and industrial digitization.
                 </p>
               </ScrollReveal>
 
               <ScrollStagger className="grid grid-cols-1 gap-x-10 gap-y-6 sm:gap-y-8 sm:grid-cols-2 lg:col-span-8">
-                {ALLIANCE_MEMBERS.map((member) => (
-                  <ScrollStaggerItem
-                    key={member.name}
-                    className={`border-t pt-4 sm:pt-5 ${
-                      member.highlight ? 'border-[#FF5A26]/65' : 'border-white/[0.1]'
-                    }`}
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h4
-                        className={`text-[15px] sm:text-lg font-semibold tracking-[-0.015em] whitespace-nowrap ${
-                          member.highlight ? 'text-[#FF5A26]' : 'text-white'
-                        }`}
-                      >
-                        {member.name}
-                      </h4>
-                      <span className="text-[10.5px] sm:text-xs text-[#949499] tabular-nums whitespace-nowrap">
-                        {member.index} · {member.layer}
-                      </span>
-                    </div>
-                    <p className="mt-2 sm:mt-2.5 text-sm leading-[1.65] text-[#949499]">
-                      {member.role}
-                    </p>
-                  </ScrollStaggerItem>
-                ))}
+                {ALLIANCE_MEMBERS.map((member) => {
+                  const content = (
+                    <>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4
+                          className={`inline-flex items-center gap-1.5 text-[15px] sm:text-lg font-semibold tracking-[-0.015em] whitespace-nowrap transition-colors ${
+                            member.highlight
+                              ? 'text-[#FF5A26]'
+                              : 'text-white group-hover:text-[#FF5A26]'
+                          }`}
+                        >
+                          <span>{member.name}</span>
+                          {member.url && (
+                            <FlexIcon
+                              name="arrow-up-right"
+                              className="h-3.5 w-3.5 text-[#949499] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF5A26]"
+                            />
+                          )}
+                        </h4>
+                        <span className="text-[10.5px] sm:text-xs text-[#949499] tabular-nums whitespace-nowrap">
+                          {member.index} · {member.layer}
+                        </span>
+                      </div>
+                      <p className="mt-2 sm:mt-2.5 text-sm leading-[1.65] text-[#949499]">
+                        {member.role}
+                      </p>
+                    </>
+                  );
+
+                  return (
+                    <ScrollStaggerItem key={member.name}>
+                      {member.url ? (
+                        <a
+                          href={member.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group block border-t border-white/[0.1] pt-4 sm:pt-5 transition-colors hover:border-[#FF5A26]/65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5A26]"
+                        >
+                          {content}
+                        </a>
+                      ) : (
+                        <div
+                          className={`border-t pt-4 sm:pt-5 ${
+                            member.highlight ? 'border-[#FF5A26]/65' : 'border-white/[0.1]'
+                          }`}
+                        >
+                          {content}
+                        </div>
+                      )}
+                    </ScrollStaggerItem>
+                  );
+                })}
               </ScrollStagger>
             </div>
           </div>
@@ -485,6 +517,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       <dialog
         ref={profileDialogRef}
         onCancel={() => setProfileOpen(false)}
+        onClose={() => setProfileOpen(false)}
         onClick={(e) => {
           if (e.target === profileDialogRef.current) setProfileOpen(false);
         }}
