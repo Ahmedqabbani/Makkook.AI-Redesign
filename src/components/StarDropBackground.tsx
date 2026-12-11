@@ -46,8 +46,9 @@ export function StarDropBackground() {
 
     function resizeCanvas(force = false) {
       if (!canvas || !ctx) return;
-      const nextWidth = window.innerWidth;
-      const nextHeight = window.innerHeight;
+      const container = canvas.parentElement;
+      const nextWidth = container?.clientWidth || window.innerWidth;
+      const nextHeight = container?.clientHeight || window.innerHeight;
 
       if (!force && nextWidth === width && Math.abs(nextHeight - height) < 120) {
         return;
@@ -55,12 +56,13 @@ export function StarDropBackground() {
 
       width = nextWidth;
       height = nextHeight;
+      const rect = container?.getBoundingClientRect();
+      const visualScale = rect && width > 0 ? rect.width / width : 1;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pixelScale = dpr * visualScale;
+      canvas.width = Math.round(width * pixelScale);
+      canvas.height = Math.round(height * pixelScale);
+      ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
       stars = createStarDropField(width, height);
       metrics = computeMetrics(stars);
       if (stars.length !== currentStarCount) {

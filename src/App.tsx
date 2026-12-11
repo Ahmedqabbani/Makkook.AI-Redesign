@@ -123,13 +123,15 @@ export default function App() {
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div className="relative min-h-screen bg-[#0F0F0F] text-[#949499] flex flex-col">
+        <div className="relative min-h-[calc(100vh/0.9)] bg-[#0F0F0F] text-[#949499] flex flex-col">
           <ScrollProgressRail />
           <StarDropBackground />
           <Navbar currentPage={route.page} onNavigate={navigate} />
           <main className="relative z-10 flex-1">
             <Suspense
-              fallback={<div className="min-h-screen bg-[#0F0F0F]" aria-busy="true" />}
+              fallback={
+                <div className="min-h-[calc(100vh/0.9)] bg-[#0F0F0F]" aria-busy="true" />
+              }
             >
               {route.page === 'home' && <HomePage onNavigate={navigate} />}
               {route.page === 'about' && <AboutPage onNavigate={navigate} />}
