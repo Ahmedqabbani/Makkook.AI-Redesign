@@ -24,7 +24,6 @@ const SUITE_LINKS = [
 const COMPANY_LINKS = [
   { label: 'About Us', path: '/about-us' },
   { label: 'Resources', path: '/resources' },
-  { label: 'Webinars', path: '/events/webinar' },
 ];
 
 const SOCIAL_LINKS = [

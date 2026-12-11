@@ -774,24 +774,3 @@ export const EXECUTIVE_FAQS: FaqItem[] = [
       'Start with a 30-minute Discovery Assessment. Our engineering leads review your current operational bottlenecks, verify data readiness in your existing ERP/MES/WMS, and scope a focused live pilot.',
   },
 ];
-
-export const WEBINAR_DETAILS = {
-  episode: 'Episode 1 · FMCG Operations',
-  title: 'The Hidden Cost in Manufacturing & Supply Chain',
-  subtitle:
-    'A lot of what an FMCG operation loses never shows up as a line item. It hides in decisions made too late, in silos, one at a time, and not optimal: what to produce, what to stock, what to ship.',
-  dateLabel: 'Saturday, December 12 · 8:00 PM Cairo (GMT+2)',
-  formatLabel: 'Live Executive Briefing on Zoom',
-  host: LEADERSHIP_TEAM[0],
-  whyAttend:
-    'Planning is done in pieces—production on its own, inventory on its own, distribution on its own. When reality changes, the plan is rebuilt by hand after the moment to act has passed. This session names that hidden cost and shows what changes when every constraint is weighed together in one decision.',
-  agenda: [
-    '01. What the hidden cost actually is — decisions arriving late and sequentially instead of together',
-    '02. Why better demand forecasts alone do not fix margin leakage',
-    '03. Where silent losses hide across FMCG manufacturing & replenishment',
-    '04. Resolving procurement vs. warehouse vs. floor KPI conflicts',
-    '05. Live walkthrough: unified production, inventory, and dispatch optimization',
-    '06. Deploying above your current ERP without disrupting daily operations',
-    '07. Executive Q&A with Eng. Mahmoud Hegab',
-  ],
-};

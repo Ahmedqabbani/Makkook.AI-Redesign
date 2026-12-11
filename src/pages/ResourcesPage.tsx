@@ -5,7 +5,6 @@ import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from '../components/Sc
 import { ConversionSection } from '../components/ConversionSection';
 import {
   RESOURCE_ARTICLES,
-  WEBINAR_DETAILS,
   type ResourceArticle,
 } from '../data/makkookData';
 
@@ -84,39 +83,6 @@ export function ResourcesPage({ onNavigate }: ResourcesPageProps) {
               )}
             </div>
           </div>
-
-          {/* Upcoming Executive Webinar Highlight (shown in All & Media & Events) */}
-          {(filter === 'All' || filter === 'Media & Events') && (
-            <ScrollReveal className="mb-8 sm:mb-12 grid grid-cols-1 items-center gap-5 sm:gap-8 overflow-hidden rounded-2xl border border-[#FF5A26]/40 bg-[#181818] p-4 sm:p-6 lg:grid-cols-12 lg:p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-              <div className="min-w-0 lg:col-span-8">
-                <div className="flex items-center gap-1 sm:gap-2 text-[clamp(7.8px,2.2vw,11.5px)] sm:text-xs text-[#FF5A26] font-medium mb-2 whitespace-nowrap">
-                  <FlexIcon name="calendar" className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                  <span>Upcoming Live Webinar</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-white">
-                    Saturday, December 12 · 8:00 PM
-                    <span className="hidden sm:inline"> Cairo (GMT+2)</span>
-                  </span>
-                </div>
-                <h2 className="text-[17px] sm:text-2xl font-semibold tracking-[-0.02em] text-white mb-2">
-                  {WEBINAR_DETAILS.title}
-                </h2>
-                <p className="text-[12.5px] sm:text-sm leading-relaxed text-[#949499]">
-                  {WEBINAR_DETAILS.subtitle}
-                </p>
-              </div>
-              <div className="lg:col-span-4 flex lg:justify-end">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/events/webinar')}
-                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-[#FF6836] to-[#EE4914] px-5 py-3 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(255,90,38,0.4)] hover:brightness-110 transition-all whitespace-nowrap shrink-0"
-                >
-                  Reserve Webinar Seat
-                  <FlexIcon name="arrow-right" className="h-4 w-4" />
-                </button>
-              </div>
-            </ScrollReveal>
-          )}
 
           {/* Articles & Press Grid */}
           <ScrollStagger

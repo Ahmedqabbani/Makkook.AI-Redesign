@@ -6,8 +6,7 @@ export type AppRoute =
   | { page: 'dios' }
   | { page: 'suites'; suiteSlug?: SuiteId }
   | { page: 'cases'; caseSlug?: string }
-  | { page: 'resources' }
-  | { page: 'webinar' };
+  | { page: 'resources' };
 
 const VALID_SUITES: SuiteId[] = ['manufacturing', 'supply-chain', 'logistics', 'retail'];
 
@@ -31,7 +30,6 @@ export function parseRoute(pathname: string): AppRoute {
     return { page: 'cases', caseSlug: caseSlug || undefined };
   }
   if (clean === '/resources') return { page: 'resources' };
-  if (clean === '/events/webinar') return { page: 'webinar' };
 
   return { page: 'home' };
 }
@@ -74,21 +72,4 @@ export function validateAssessmentForm(values: AssessmentFormValues): {
     valid: Object.keys(errors).length === 0,
     errors,
   };
-}
-
-export interface WebinarFormValues {
-  fullName: string;
-  email: string;
-  company: string;
-}
-
-export function validateWebinarForm(values: WebinarFormValues): {
-  valid: boolean;
-  errors: AssessmentFormErrors;
-} {
-  return validateAssessmentForm({
-    ...values,
-    suite: 'manufacturing',
-    bottleneck: '',
-  });
 }

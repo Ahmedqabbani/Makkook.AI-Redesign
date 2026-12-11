@@ -118,7 +118,6 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               { label: 'Industry Suites', path: '/suites', pageKey: 'suites' as AppRoute['page'] },
               { label: 'Case Studies', path: '/cases', pageKey: 'cases' as AppRoute['page'] },
               { label: 'Resources', path: '/resources', pageKey: 'resources' as AppRoute['page'] },
-              { label: 'Webinars', path: '/events/webinar', pageKey: 'webinar' as AppRoute['page'] },
               { label: 'About Us', path: '/about-us', pageKey: 'about' as AppRoute['page'] },
             ].map((item) => {
               const active = currentPage === item.pageKey;

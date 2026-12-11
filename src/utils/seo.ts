@@ -1,4 +1,4 @@
-import { CASE_STUDIES, INDUSTRY_SUITES, WEBINAR_DETAILS } from '../data/makkookData';
+import { CASE_STUDIES, INDUSTRY_SUITES } from '../data/makkookData';
 import type { AppRoute } from './navigationAndForms';
 
 interface SeoPayload {
@@ -198,26 +198,6 @@ function getSeoPayload(route: AppRoute, canonicalUrl: string): SeoPayload {
           name: 'Makkook.AI Resources & Insights',
           url: canonicalUrl,
           publisher: baseOrg,
-        },
-      };
-
-    case 'webinar':
-      return {
-        title: `${WEBINAR_DETAILS.title} | Live Briefing`,
-        description:
-          'Reserve your seat for Makkook.AI’s executive briefing on eliminating hidden operational losses across manufacturing, inventory, and dispatch.',
-        image: DEFAULT_OG_IMAGE,
-        imageAlt: WEBINAR_DETAILS.title,
-        ogType: 'website',
-        jsonLd: {
-          '@context': 'https://schema.org',
-          '@type': 'Event',
-          name: WEBINAR_DETAILS.title,
-          description: WEBINAR_DETAILS.subtitle,
-          eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-          eventStatus: 'https://schema.org/EventScheduled',
-          organizer: baseOrg,
-          url: canonicalUrl,
         },
       };
   }

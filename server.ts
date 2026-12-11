@@ -3,17 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
-import {
-  validateAssessmentForm,
-  validateWebinarForm,
-} from './src/utils/navigationAndForms.ts';
+import { validateAssessmentForm } from './src/utils/navigationAndForms.ts';
 
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const ASSESSMENTS_FILE = path.join(DATA_DIR, 'assessments.json');
-const WEBINAR_FILE = path.join(DATA_DIR, 'webinar-registrations.json');
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -41,7 +37,7 @@ function appendJsonRecord(
 }
 
 async function forwardWebhook(
-  eventType: 'assessment_request' | 'webinar_registration',
+  eventType: 'assessment_request',
   payload: Record<string, unknown>,
 ): Promise<void> {
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
@@ -137,51 +133,6 @@ async function startServer() {
       res.status(500).json({
         ok: false,
         message: 'Unable to save assessment request right now.',
-      });
-    }
-  });
-
-  app.post('/api/webinar-registrations', async (req, res) => {
-    const body = req.body ?? {};
-    const fullName = typeof body.fullName === 'string' ? body.fullName : '';
-    const email = typeof body.email === 'string' ? body.email : '';
-    const company = typeof body.company === 'string' ? body.company : '';
-    const episode = typeof body.episode === 'string' ? body.episode : 'Episode 1';
-
-    const validation = validateWebinarForm({ fullName, email, company });
-    if (!validation.valid) {
-      res.status(400).json({
-        ok: false,
-        message: 'Please review the highlighted fields.',
-        errors: validation.errors,
-      });
-      return;
-    }
-
-    const referenceId = `WB-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const recordedAt = new Date().toISOString();
-    const record = {
-      referenceId,
-      recordedAt,
-      episode: episode.slice(0, 120),
-      fullName: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      company: company.trim(),
-    };
-
-    try {
-      await appendJsonRecord(WEBINAR_FILE, record);
-      res.status(201).json({
-        ok: true,
-        referenceId,
-        recordedAt,
-      });
-      void forwardWebhook('webinar_registration', record);
-    } catch (err) {
-      console.error('Failed to persist webinar registration:', err);
-      res.status(500).json({
-        ok: false,
-        message: 'Unable to save webinar registration right now.',
       });
     }
   });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRoute, validateAssessmentForm, validateWebinarForm } from './navigationAndForms';
+import { parseRoute, validateAssessmentForm } from './navigationAndForms';
 
 test('parseRoute resolves all top-level and dynamic Makkook routes', () => {
   assert.deepEqual(parseRoute('/'), { page: 'home' });
@@ -16,7 +16,6 @@ test('parseRoute resolves all top-level and dynamic Makkook routes', () => {
     caseSlug: 'predicting-delays-before-they-disrupt-operations',
   });
   assert.deepEqual(parseRoute('/resources'), { page: 'resources' });
-  assert.deepEqual(parseRoute('/events/webinar'), { page: 'webinar' });
 });
 
 test('parseRoute falls back gracefully for unknown paths or unknown suites', () => {
@@ -47,13 +46,4 @@ test('validateAssessmentForm enforces required executive fields without excess f
   });
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
-});
-
-test('validateWebinarForm validates executive registration', () => {
-  const valid = validateWebinarForm({
-    fullName: 'Mona Zaki',
-    email: 'mona@cairologistics.com',
-    company: 'Cairo Logistics',
-  });
-  assert.equal(valid.valid, true);
 });

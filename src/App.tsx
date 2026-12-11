@@ -13,7 +13,6 @@ const loadDiosPage = () => import('./pages/DiosPage');
 const loadSuitesPage = () => import('./pages/SuitesPage');
 const loadCasesPage = () => import('./pages/CasesPage');
 const loadResourcesPage = () => import('./pages/ResourcesPage');
-const loadWebinarPage = () => import('./pages/WebinarPage');
 
 const AboutPage = lazy(() => loadAboutPage().then((m) => ({ default: m.AboutPage })));
 const DiosPage = lazy(() => loadDiosPage().then((m) => ({ default: m.DiosPage })));
@@ -22,9 +21,6 @@ const CasesPage = lazy(() => loadCasesPage().then((m) => ({ default: m.CasesPage
 const ResourcesPage = lazy(() =>
   loadResourcesPage().then((m) => ({ default: m.ResourcesPage })),
 );
-const WebinarPage = lazy(() =>
-  loadWebinarPage().then((m) => ({ default: m.WebinarPage })),
-);
 
 const ROUTE_PRELOADERS: Record<string, () => Promise<unknown>> = {
   '/about-us': loadAboutPage,
@@ -32,7 +28,6 @@ const ROUTE_PRELOADERS: Record<string, () => Promise<unknown>> = {
   '/suites': loadSuitesPage,
   '/cases': loadCasesPage,
   '/resources': loadResourcesPage,
-  '/events/webinar': loadWebinarPage,
 };
 
 export function prefetchRoute(path: string): void {
@@ -143,7 +138,6 @@ export default function App() {
                 <CasesPage caseSlug={route.caseSlug} onNavigate={navigate} />
               )}
               {route.page === 'resources' && <ResourcesPage onNavigate={navigate} />}
-              {route.page === 'webinar' && <WebinarPage onNavigate={navigate} />}
             </Suspense>
           </main>
           <Footer onNavigate={navigate} />
